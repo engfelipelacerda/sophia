@@ -27,12 +27,25 @@ Inspired by tools like Obsidian, Sophia aims to make reading more interactive by
 - JWT Authentication
 - Spring Data JPA
 - PostgreSQL
+- Cloudflare R2 (Object Storage)
 - Docker
 - Spring WebSocket
 - REST APIs
+- Oracle Cloud Infrastructure (OCI)
+  - Virtual Cloud Network (VCN)
+  - Public and Private Subnets
+  - Virtual Machines
+
+## Infrastructure
+
+Sophia is planned to be deployed on Oracle Cloud Infrastructure (OCI), using its Always Free eligible resources whenever possible.
+
+The infrastructure will be designed around a Virtual Cloud Network (VCN), with public and private subnets to separate externally accessible services from internal resources.
+
+Docker will be used to containerize the application components, while Cloudflare R2 will provide object storage for uploaded files.
 
 ## Project Goals
 
 Sophia aims to combine personal reading management and knowledge organization into a single platform, encouraging users to build, connect, and share knowledge.
 
-This project is also an opportunity to explore backend development, database design, authentication, API integration, and real-time communication.
+This project is also an opportunity to explore backend development, database design, authentication, cloud infrastructure, networking, containerization, API integration, and real-time communication.
