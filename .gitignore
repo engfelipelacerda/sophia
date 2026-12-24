@@ -1,77 +1,29 @@
-
-# ==============================
-# Java / Maven (Backend)
-# ==============================
-
+# Java / Maven
 **/target/
-**/.mvn/wrapper/maven-wrapper.jar
-
-# Java compiled files
 *.class
-
-# Logs
 *.log
 
-# ==============================
-# Spring Boot
-# ==============================
+# Gradle
+**/.gradle/
+**/build/
 
-**/application-local.properties
-**/application-local.yml
+# Frontend
+**/node_modules/
+**/dist/
+**/.vite/
+**/coverage/
 
-# Environment variables / secrets
+# Environment variables
 .env
 .env.*
 !.env.example
 
-# ==============================
-# IntelliJ IDEA
-# ==============================
-
+# IDE
 .idea/
 *.iml
 *.iws
 *.ipr
 
-# ==============================
-# Eclipse / STS
-# ==============================
-
-.apt_generated/
-.classpath
-.factorypath
-.project
-.settings/
-.springBeans
-.sts4-cache/
-
-# ==============================
-# NetBeans
-# ==============================
-
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-
-# ==============================
-# VS Code
-# ==============================
-
-.vscode/
-
-# ==============================
-# Frontend (Node.js)
-# ==============================
-
-**/node_modules/
-**/dist/
-**/.vite/
-
-# ==============================
 # Operating System
-# ==============================
-
 .DS_Store
 Thumbs.db
