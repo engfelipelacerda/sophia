@@ -1,0 +1,79 @@
+Project project_name {
+  database_type: 'PostgreSQL'
+  Note: 'Personal reading and knowledge platform'
+}
+
+Table users {
+  id uuid [pk]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  password varchar(255) [not null]
+  profile_picture_url varchar(2048)
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table books {
+  id uuid [pk]
+  google_books_id varchar(100) [unique]
+  title varchar(255) [not null]
+  subtitle varchar(255)
+  description text
+  isbn10 varchar(10)
+  isbn13 varchar(13)
+  publisher varchar(255)
+  published_date varchar(30)
+  page_count integer
+  maturity_rating varchar(20) [note: 'Possible values: NOT_MATURE, MATURE']
+  language varchar(10)
+  thumbnail_url varchar(2048)
+  small_thumbnail_url varchar(2048)
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+
+Table user_books {
+  id uuid [pk]
+  user_id uuid [ref: > users.id, not null]
+  book_id uuid [ref: > books.id, not null]
+  reading_status varchar(30) [not null, note: 'Possible values: NOT_STARTED, STARTED, COMPLETED']
+  current_page integer
+  added_at timestamp [not null]
+  started_at timestamp
+  finished_at timestamp
+  indexes {
+    (user_id, book_id) [unique, name: 'uk_user_books_user_id_book_id']
+  }
+}
+
+Table authors {
+  id uuid [pk]
+  name varchar(255) [not null]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table books_authors {
+  book_id uuid [ref: > books.id]
+  author_id uuid [ref: > authors.id]
+  indexes {
+    (book_id, author_id) [pk]
+  }
+}
+
+
+Table categories {
+  id uuid [pk]
+  name varchar(255) [not null, unique]
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+}
+
+Table books_categories {
+  book_id uuid [ref: > books.id]
+  category_id uuid [ref: > categories.id]
+  indexes {
+    (book_id, category_id) [pk]
+  }
+}
