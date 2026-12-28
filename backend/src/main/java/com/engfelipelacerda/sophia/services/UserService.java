@@ -9,6 +9,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService {
@@ -26,5 +29,17 @@ public class UserService {
         URI location = URI.create("/api/users/" + userSaved.getId());
         UserResponseDTO userResponseDTO = mapper.toResponse(userSaved);
         return ResponseEntity.created(location).body(userResponseDTO);
+    }
+
+    public ResponseEntity<List<UserResponseDTO>> list() {
+        List<User> list = repository.findAll();
+        List<UserResponseDTO> listUserResponse = list.stream().map(user -> mapper.toResponse(user)).toList();
+        return ResponseEntity.ok().body(listUserResponse);
+    }
+
+    public ResponseEntity<UserResponseDTO> listOne(UUID id) {
+        User userFound = repository.findById(id).orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+        UserResponseDTO userFoundResponseDTO = mapper.toResponse(userFound);
+        return ResponseEntity.ok().body(userFoundResponseDTO);
     }
 }
