@@ -9,8 +9,7 @@ import java.util.UUID;
 @Embeddable
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode
 public class BookCategoryId implements Serializable {
     private UUID bookId;

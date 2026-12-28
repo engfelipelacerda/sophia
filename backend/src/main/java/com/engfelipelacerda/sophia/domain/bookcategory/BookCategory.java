@@ -10,7 +10,6 @@ import lombok.*;
 @Setter
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor
 public class BookCategory {
     @EmbeddedId
     private BookCategoryId id;
