@@ -42,4 +42,9 @@ public class UserService {
         UserResponseDTO userFoundResponseDTO = mapper.toResponse(userFound);
         return ResponseEntity.ok().body(userFoundResponseDTO);
     }
+
+    public void delete(UUID id) {
+        User user = repository.findById(id).orElseThrow(() -> new RuntimeException("Usuário não encontrado."));
+        repository.delete(user);
+    }
 }

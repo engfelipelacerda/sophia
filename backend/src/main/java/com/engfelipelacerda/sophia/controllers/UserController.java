@@ -32,4 +32,11 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> listOne(@PathVariable UUID id) {
         return service.listOne(id);
     }
+
+    @DeleteMapping("/{id}")
+    public void deleteOne(@PathVariable UUID id) {
+        service.delete(id);
+    }
+
+
 }
