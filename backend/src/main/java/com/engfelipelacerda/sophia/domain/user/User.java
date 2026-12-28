@@ -27,8 +27,8 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    @Column(name = "profile_picture_url", length = 2048)
-    private String profilePictureUrl;
+    @Column(name = "profile_picture_key", length = 1024)
+    private String profilePictureKey;
 
     @Column(name = "created_at", nullable = false)
     @CreationTimestamp

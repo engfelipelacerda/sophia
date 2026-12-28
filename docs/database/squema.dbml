@@ -1,79 +1,83 @@
-Project project_name {
-  database_type: 'PostgreSQL'
-  Note: 'Personal reading and knowledge platform'
-}
+CREATE TABLE "users" (
+  "id" uuid PRIMARY KEY,
+  "name" varchar(255) NOT NULL,
+  "email" varchar(255) UNIQUE NOT NULL,
+  "password" varchar(255) NOT NULL,
+  "profile_picture_key" varchar(1024),
+  "created_at" timestamp NOT NULL,
+  "updated_at" timestamp NOT NULL
+);
 
-Table users {
-  id uuid [pk]
-  name varchar(255) [not null]
-  email varchar(255) [unique, not null]
-  password varchar(255) [not null]
-  profile_picture_url varchar(2048)
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
-}
+CREATE TABLE "books" (
+  "id" uuid PRIMARY KEY,
+  "google_books_id" varchar(100) UNIQUE,
+  "title" varchar(255) NOT NULL,
+  "subtitle" varchar(255),
+  "description" text,
+  "isbn10" varchar(10),
+  "isbn13" varchar(13),
+  "publisher" varchar(255),
+  "published_date" varchar(30),
+  "page_count" integer,
+  "maturity_rating" varchar(20),
+  "language" varchar(10),
+  "thumbnail_url" varchar(2048),
+  "small_thumbnail_url" varchar(2048),
+  "created_at" timestamp NOT NULL,
+  "updated_at" timestamp NOT NULL
+);
 
-Table books {
-  id uuid [pk]
-  google_books_id varchar(100) [unique]
-  title varchar(255) [not null]
-  subtitle varchar(255)
-  description text
-  isbn10 varchar(10)
-  isbn13 varchar(13)
-  publisher varchar(255)
-  published_date varchar(30)
-  page_count integer
-  maturity_rating varchar(20) [note: 'Possible values: NOT_MATURE, MATURE']
-  language varchar(10)
-  thumbnail_url varchar(2048)
-  small_thumbnail_url varchar(2048)
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
-}
+CREATE TABLE "user_books" (
+  "id" uuid PRIMARY KEY,
+  "user_id" uuid NOT NULL,
+  "book_id" uuid NOT NULL,
+  "reading_status" varchar(30) NOT NULL,
+  "current_page" integer,
+  "added_at" timestamp NOT NULL,
+  "started_at" timestamp,
+  "finished_at" timestamp
+);
 
+CREATE TABLE "authors" (
+  "id" uuid PRIMARY KEY,
+  "name" varchar(255) NOT NULL,
+  "created_at" timestamp NOT NULL,
+  "updated_at" timestamp NOT NULL
+);
 
-Table user_books {
-  id uuid [pk]
-  user_id uuid [ref: > users.id, not null]
-  book_id uuid [ref: > books.id, not null]
-  reading_status varchar(30) [not null, note: 'Possible values: NOT_STARTED, STARTED, COMPLETED']
-  current_page integer
-  added_at timestamp [not null]
-  started_at timestamp
-  finished_at timestamp
-  indexes {
-    (user_id, book_id) [unique, name: 'uk_user_books_user_id_book_id']
-  }
-}
+CREATE TABLE "books_authors" (
+  "book_id" uuid,
+  "author_id" uuid,
+  PRIMARY KEY ("book_id", "author_id")
+);
 
-Table authors {
-  id uuid [pk]
-  name varchar(255) [not null]
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
-}
+CREATE TABLE "categories" (
+  "id" uuid PRIMARY KEY,
+  "name" varchar(255) UNIQUE NOT NULL,
+  "created_at" timestamp NOT NULL,
+  "updated_at" timestamp NOT NULL
+);
 
-Table books_authors {
-  book_id uuid [ref: > books.id]
-  author_id uuid [ref: > authors.id]
-  indexes {
-    (book_id, author_id) [pk]
-  }
-}
+CREATE TABLE "books_categories" (
+  "book_id" uuid,
+  "category_id" uuid,
+  PRIMARY KEY ("book_id", "category_id")
+);
 
+CREATE UNIQUE INDEX "uk_user_books_user_id_book_id" ON "user_books" ("user_id", "book_id");
 
-Table categories {
-  id uuid [pk]
-  name varchar(255) [not null, unique]
-  created_at timestamp [not null]
-  updated_at timestamp [not null]
-}
+COMMENT ON COLUMN "books"."maturity_rating" IS 'Possible values: NOT_MATURE, MATURE';
 
-Table books_categories {
-  book_id uuid [ref: > books.id]
-  category_id uuid [ref: > categories.id]
-  indexes {
-    (book_id, category_id) [pk]
-  }
-}
+COMMENT ON COLUMN "user_books"."reading_status" IS 'Possible values: NOT_STARTED, STARTED, COMPLETED';
+
+ALTER TABLE "user_books" ADD FOREIGN KEY ("user_id") REFERENCES "users" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "user_books" ADD FOREIGN KEY ("book_id") REFERENCES "books" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "books_authors" ADD FOREIGN KEY ("book_id") REFERENCES "books" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "books_authors" ADD FOREIGN KEY ("author_id") REFERENCES "authors" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "books_categories" ADD FOREIGN KEY ("book_id") REFERENCES "books" ("id") DEFERRABLE INITIALLY IMMEDIATE;
+
+ALTER TABLE "books_categories" ADD FOREIGN KEY ("category_id") REFERENCES "categories" ("id") DEFERRABLE INITIALLY IMMEDIATE;
