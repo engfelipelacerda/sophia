@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class UserMapper {
-    public User createUserRequestDTOToEntity(CreateUserRequestDTO createUserRequestDTO) {
-        return new User(createUserRequestDTO.name(), createUserRequestDTO.email(), createUserRequestDTO.password());
+    public User createUserRequestDTOToEntity(CreateUserRequestDTO createUserRequestDTO, String hashedPassword) {
+        return new User(createUserRequestDTO.name(), createUserRequestDTO.email(), hashedPassword);
     }
 
     public UserResponseDTO entityToUserResponseDTO(User user) {

@@ -10,6 +10,7 @@ import com.engfelipelacerda.sophia.exceptions.UserNotFoundException;
 import com.engfelipelacerda.sophia.mappers.UserMapper;
 import com.engfelipelacerda.sophia.repositories.UserRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.net.URI;
 import java.util.List;
@@ -19,17 +20,20 @@ import java.util.UUID;
 public class UserService {
     private final UserRepository repository;
     private final UserMapper mapper;
+    private final PasswordEncoder encoder;
 
-    public UserService(UserRepository repository, UserMapper mapper) {
+    public UserService(UserRepository repository, UserMapper mapper, PasswordEncoder encoder) {
         this.repository = repository;
         this.mapper = mapper;
+        this.encoder = encoder;
     }
 
     public ResponseEntity<UserResponseDTO> create(CreateUserRequestDTO createUserRequestDTO) {
         if(repository.existsByEmail(createUserRequestDTO.email())) {
             throw new UserAlreadyExistsException(createUserRequestDTO.email());
         }
-        User user = mapper.createUserRequestDTOToEntity(createUserRequestDTO);
+        String hashedPassword = encoder.encode(createUserRequestDTO.password());
+        User user = mapper.createUserRequestDTOToEntity(createUserRequestDTO, hashedPassword);
         User userSaved = repository.save(user);
         URI location = URI.create("/api/users/" + userSaved.getId());
         UserResponseDTO userResponseDTO = mapper.entityToUserResponseDTO(userSaved);
@@ -48,9 +52,10 @@ public class UserService {
         return ResponseEntity.ok(userFoundResponse);
     }
 
-    public void delete(UUID id) {
+    public ResponseEntity<Void> delete(UUID id) {
         User user = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
         repository.delete(user);
+        return ResponseEntity.noContent().build();
     }
 
     public ResponseEntity<UserResponseDTO> update(UUID id, UpdateUserRequestDTO updateUserRequestDTO) {
