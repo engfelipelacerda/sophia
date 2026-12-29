@@ -1,4 +1,4 @@
-package com.engfelipelacerda.sophia.domain.user;
+package com.engfelipelacerda.sophia.domain.user.dtos;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

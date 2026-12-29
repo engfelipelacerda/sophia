@@ -1,4 +1,4 @@
-package com.engfelipelacerda.sophia.domain.user;
+package com.engfelipelacerda.sophia.domain.user.dtos;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
