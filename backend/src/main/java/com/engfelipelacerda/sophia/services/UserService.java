@@ -1,8 +1,10 @@
 package com.engfelipelacerda.sophia.services;
 
-import com.engfelipelacerda.sophia.domain.user.CreateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.User;
-import com.engfelipelacerda.sophia.domain.user.UserResponseDTO;
+import com.engfelipelacerda.sophia.domain.user.*;
+import com.engfelipelacerda.sophia.domain.user.dtos.CreateUserRequestDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.PartialUpdateUserRequestDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.UpdateUserRequestDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.UserResponseDTO;
 import com.engfelipelacerda.sophia.exceptions.UserAlreadyExistsException;
 import com.engfelipelacerda.sophia.exceptions.UserNotFoundException;
 import com.engfelipelacerda.sophia.mappers.UserMapper;
@@ -27,27 +29,51 @@ public class UserService {
         if(repository.existsByEmail(createUserRequestDTO.email())) {
             throw new UserAlreadyExistsException(createUserRequestDTO.email());
         }
-        User user = mapper.toEntity(createUserRequestDTO);
+        User user = mapper.createUserRequestDTOToEntity(createUserRequestDTO);
         User userSaved = repository.save(user);
         URI location = URI.create("/api/users/" + userSaved.getId());
-        UserResponseDTO userResponseDTO = mapper.toResponse(userSaved);
+        UserResponseDTO userResponseDTO = mapper.entityToUserResponseDTO(userSaved);
         return ResponseEntity.created(location).body(userResponseDTO);
     }
 
     public ResponseEntity<List<UserResponseDTO>> list() {
         List<User> list = repository.findAll();
-        List<UserResponseDTO> listUserResponse = list.stream().map(user -> mapper.toResponse(user)).toList();
-        return ResponseEntity.ok().body(listUserResponse);
+        List<UserResponseDTO> listUserResponse = list.stream().map(user -> mapper.entityToUserResponseDTO(user)).toList();
+        return ResponseEntity.ok(listUserResponse);
     }
 
     public ResponseEntity<UserResponseDTO> listOne(UUID id) {
         User userFound = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
-        UserResponseDTO userFoundResponse = mapper.toResponse(userFound);
-        return ResponseEntity.ok().body(userFoundResponse);
+        UserResponseDTO userFoundResponse = mapper.entityToUserResponseDTO(userFound);
+        return ResponseEntity.ok(userFoundResponse);
     }
 
     public void delete(UUID id) {
         User user = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
         repository.delete(user);
+    }
+
+    public ResponseEntity<UserResponseDTO> update(UUID id, UpdateUserRequestDTO updateUserRequestDTO) {
+        User user = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+        if(repository.existsByEmailAndIdNot(updateUserRequestDTO.email(), id)) {
+            throw new UserAlreadyExistsException(updateUserRequestDTO.email());
+        }
+        mapper.updateUserFromDTO(updateUserRequestDTO, user);
+        User updateUser = repository.save(user);
+        UserResponseDTO userResponseDTO = mapper.entityToUserResponseDTO(updateUser);
+        return ResponseEntity.ok(userResponseDTO);
+    }
+
+    public ResponseEntity<UserResponseDTO> partialUpdate(UUID id, PartialUpdateUserRequestDTO partialUpdateUserRequestDTO) {
+        User user = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+        if(partialUpdateUserRequestDTO.email() != null && !partialUpdateUserRequestDTO.email().isBlank()) {
+            if(repository.existsByEmailAndIdNot(partialUpdateUserRequestDTO.email(), id)) {
+                throw new UserAlreadyExistsException(partialUpdateUserRequestDTO.email());
+            }
+        }
+        mapper.partialUpdateUserFromDTO(partialUpdateUserRequestDTO, user);
+        User updateUser = repository.save(user);
+        UserResponseDTO userResponseDTO = mapper.entityToUserResponseDTO(updateUser);
+        return ResponseEntity.ok(userResponseDTO);
     }
 }

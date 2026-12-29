@@ -1,7 +1,9 @@
 package com.engfelipelacerda.sophia.controllers;
 
-import com.engfelipelacerda.sophia.domain.user.CreateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.UserResponseDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.CreateUserRequestDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.PartialUpdateUserRequestDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.UpdateUserRequestDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.UserResponseDTO;
 import com.engfelipelacerda.sophia.services.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -34,9 +36,17 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteOne(@PathVariable UUID id) {
+    public void delete(@PathVariable UUID id) {
         service.delete(id);
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<UserResponseDTO> update(@PathVariable UUID id, @RequestBody UpdateUserRequestDTO updateUserRequestDTO) {
+        return service.update(id, updateUserRequestDTO);
+    }
 
+    @PatchMapping("/{id}")
+    public ResponseEntity<UserResponseDTO> partialUpdate(@PathVariable UUID id, @RequestBody PartialUpdateUserRequestDTO partialUpdateUserRequestDTO) {
+        return service.partialUpdate(id, partialUpdateUserRequestDTO);
+    }
 }
