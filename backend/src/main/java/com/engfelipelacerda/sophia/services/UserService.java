@@ -38,7 +38,7 @@ public class UserService {
 
     public ResponseEntity<List<UserResponseDTO>> list() {
         List<User> list = repository.findAll();
-        List<UserResponseDTO> listUserResponse = list.stream().map(user -> mapper.entityToUserResponseDTO(user)).toList();
+        List<UserResponseDTO> listUserResponse = list.stream().map(mapper::entityToUserResponseDTO).toList();
         return ResponseEntity.ok(listUserResponse);
     }
 
