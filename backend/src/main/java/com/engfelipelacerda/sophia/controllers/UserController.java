@@ -36,8 +36,8 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable UUID id) {
-        service.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        return service.delete(id);
     }
 
     @PutMapping("/{id}")
