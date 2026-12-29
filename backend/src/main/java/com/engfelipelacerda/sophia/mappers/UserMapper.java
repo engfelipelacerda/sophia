@@ -30,4 +30,8 @@ public class UserMapper {
             user.setEmail(partialUpdateUserRequestDTO.email());
         }
     }
+
+    public void updatePassword(String hashedPassword, User user) {
+        user.setPassword(hashedPassword);
+    }
 }

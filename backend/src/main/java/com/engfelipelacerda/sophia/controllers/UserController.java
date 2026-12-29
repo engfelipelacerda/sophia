@@ -1,13 +1,10 @@
 package com.engfelipelacerda.sophia.controllers;
 
-import com.engfelipelacerda.sophia.domain.user.dtos.CreateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.dtos.PartialUpdateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.dtos.UpdateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.dtos.UserResponseDTO;
+import com.engfelipelacerda.sophia.domain.common.ErrorResponse;
+import com.engfelipelacerda.sophia.domain.user.dtos.*;
 import com.engfelipelacerda.sophia.services.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.UUID;
 
@@ -48,5 +45,10 @@ public class UserController {
     @PatchMapping("/{id}")
     public ResponseEntity<UserResponseDTO> partialUpdate(@PathVariable UUID id, @RequestBody PartialUpdateUserRequestDTO partialUpdateUserRequestDTO) {
         return service.partialUpdate(id, partialUpdateUserRequestDTO);
+    }
+
+    @PatchMapping("/{id}/password")
+    public ResponseEntity<ErrorResponse> changePassword(@PathVariable UUID id, @RequestBody UpdatePasswordUserRequestDTO updatePasswordUserRequestDTO) {
+        return service.changePassword(id, updatePasswordUserRequestDTO);
     }
 }

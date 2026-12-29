@@ -1,14 +1,13 @@
 package com.engfelipelacerda.sophia.services;
 
+import com.engfelipelacerda.sophia.domain.common.ErrorResponse;
 import com.engfelipelacerda.sophia.domain.user.*;
-import com.engfelipelacerda.sophia.domain.user.dtos.CreateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.dtos.PartialUpdateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.dtos.UpdateUserRequestDTO;
-import com.engfelipelacerda.sophia.domain.user.dtos.UserResponseDTO;
+import com.engfelipelacerda.sophia.domain.user.dtos.*;
 import com.engfelipelacerda.sophia.exceptions.UserAlreadyExistsException;
 import com.engfelipelacerda.sophia.exceptions.UserNotFoundException;
 import com.engfelipelacerda.sophia.mappers.UserMapper;
 import com.engfelipelacerda.sophia.repositories.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -80,5 +79,17 @@ public class UserService {
         User updateUser = repository.save(user);
         UserResponseDTO userResponseDTO = mapper.entityToUserResponseDTO(updateUser);
         return ResponseEntity.ok(userResponseDTO);
+    }
+
+    public ResponseEntity<ErrorResponse> changePassword(UUID id, UpdatePasswordUserRequestDTO updatePasswordUserRequestDTO) {
+        User user = repository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
+        if(!encoder.matches(updatePasswordUserRequestDTO.currentPassword(), user.getPassword())) {
+            ErrorResponse error = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "incorrect current password.");
+            return ResponseEntity.badRequest().body(error);
+        }
+        String hashedPassword = encoder.encode(updatePasswordUserRequestDTO.newPassword());
+        mapper.updatePassword(hashedPassword, user);
+        repository.save(user);
+        return ResponseEntity.noContent().build();
     }
 }
